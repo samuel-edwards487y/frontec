@@ -24,6 +24,48 @@
             </UiButton>
           </Block>
           <div v-if="form.strategyType">
+            <Block v-if="form.strategyType === '0'" title="Tokens">
+              <div
+                v-for="(token, i) in form.tokens"
+                :key="tokens[token].address"
+                class="p-4 d-block border rounded-2 mb-3 position-relative"
+              >
+                <a
+                  @click="removeToken(i)"
+                  class="position-absolute top-4 right-0"
+                >
+                  <Icon name="close" size="12" class="p-4" />
+                </a>
+                <Token
+                  :token="tokens[token]"
+                  :symbol="true"
+                  :name="true"
+                  class="mb-3 text-white"
+                />
+                <div>
+                  <UiButton class="d-flex width-full px-3">
+                    <span class="mr-2 text-gray">Weight</span>
+                    <input
+                      v-model="form.weights[i]"
+                      class="input width-full"
+                      type="number"
+                      placeholder="0.0"
+                      step="any"
+                      required
+                    />
+                  </UiButton>
+                </div>
+              </div>
+              <UiButton
+                @click="
+                  modal.selectToken = true;
+                  q = '';
+                "
+                class="width-full"
+              >
+                Add a token
+              </UiButton>
+            </Block>
             <Block title="Swap fee">
               <UiButton class="d-flex width-full mb-2 px-3">
                 <input
@@ -35,27 +77,6 @@
                   required
                 />
                 %
-              </UiButton>
-            </Block>
-            <Block v-if="form.strategyType === '0'" title="Tokens">
-              <UiButton
-                v-for="(token, i) in form.tokens"
-                :key="token.address"
-                class="width-full text-left mb-2 px-3"
-              >
-                <Token :token="token" :symbol="true" class="mr-1" />
-                <a @click="removeToken(i)" class="float-right">
-                  <Icon name="close" size="12" class="mb-1" />
-                </a>
-              </UiButton>
-              <UiButton
-                @click="
-                  modal.selectToken = true;
-                  q = '';
-                "
-                class="width-full"
-              >
-                Add a token
               </UiButton>
             </Block>
             <Block v-if="form.strategyType === '1'" title="Amp">
@@ -135,6 +156,7 @@ export default {
       form: {
         strategyType: null,
         tokens: [],
+        weights: [],
         swapFee: '',
         amp: ''
       },
@@ -146,11 +168,16 @@ export default {
   },
   computed: {
     ...mapGetters(['getTokens', 'getCurrentTokenlist', 'getTokenlists']),
+    tokens() {
+      return this.getTokens();
+    },
     params() {
       if (this.form.strategyType === '0')
         return [
-          this.form.tokens.map(token => token.address),
-          this.form.tokens.map((token, i) => (i + 1).toString()),
+          this.form.tokens,
+          this.form.weights.map(weight =>
+            parseUnits(weight || '0', 16).toString()
+          ),
           parseUnits(this.form.swapFee || '0', 16).toString()
         ];
       if (this.form.strategyType === '1')
@@ -164,10 +191,14 @@ export default {
   methods: {
     ...mapActions(['setTokenlist', 'notify', 'watchTx']),
     addToken(token) {
+      this.form.weights.push('');
       this.form.tokens.push(token);
     },
     removeToken(i) {
       this.form.tokens = this.form.tokens.filter((token, index) => index !== i);
+      this.form.weights = this.form.weights.filter(
+        (token, index) => index !== i
+      );
     },
     selectTokenlist(i) {
       if (i) this.setTokenlist(i);
