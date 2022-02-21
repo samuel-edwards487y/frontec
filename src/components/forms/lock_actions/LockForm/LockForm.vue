@@ -5,9 +5,7 @@ import usePoolQuery from '@/composables/queries/usePoolQuery';
 import useVeBalLockInfoQuery from '@/composables/queries/useVeBalLockInfoQuery';
 
 import useTokens from '@/composables/useTokens';
-import { networkId } from '@/composables/useNetwork';
-
-import { POOLS } from '@/constants/pools';
+import useVeBal from '@/composables/useVeBAL';
 
 import { FullPool } from '@/services/balancer/subgraph/types';
 import useWeb3 from '@/services/web3/useWeb3';
@@ -23,10 +21,7 @@ import Col3Layout from '@/components/layouts/Col3Layout.vue';
  */
 const { tokens } = useTokens();
 const { isWalletReady } = useWeb3();
-
-const lockablePoolAddress = computed(
-  () => POOLS.IdsMap[networkId.value]?.['B-80BAL-20WETH']
-);
+const { lockablePoolAddress } = useVeBal();
 
 /**
  * QUERIES
