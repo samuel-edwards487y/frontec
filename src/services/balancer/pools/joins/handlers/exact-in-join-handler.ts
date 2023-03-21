@@ -70,7 +70,7 @@ export class ExactInJoinHandler implements JoinPoolHandler {
     const tokensListForSor = tokensList.map(address =>
       formatAddressForSor(address)
     );
-
+    console.log({ signerAddress, tokensListForSor, evmAmountsIn, slippage });
     this.lastJoinRes = sdkPool.buildJoin(
       signerAddress,
       tokensListForSor,
