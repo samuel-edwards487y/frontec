@@ -80,7 +80,9 @@ export class ExactInExitHandler implements ExitPoolHandler {
 
     if (!this.lastExitRes) throw new Error('Failed to construct exit.');
 
-    const tokensOut = this.lastExitRes.attributes.exitPoolRequest.assets;
+    const tokensOut = this.lastExitRes.attributes.exitPoolRequest.assets.filter(
+      token => !isSameAddress(token, this.pool.value.address)
+    );
     const expectedAmountsOut = this.lastExitRes.expectedAmountsOut;
     // Because this is an exit we need to pass amountsOut as the amountsIn and
     // bptIn as the minBptOut to this calcPriceImpact function.
