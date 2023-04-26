@@ -10,12 +10,16 @@ import { indexOfAddress, selectByAddress } from '@/lib/utils';
 import { TransactionBuilder } from '@/services/web3/transactions/transaction.builder';
 import { TokenInfo } from '@/types/TokenList';
 
+export type ExitExactInResponse = ReturnType<
+  PoolWithMethods['buildExitExactBPTIn']
+>;
+
 /**
  * Handles cases where BPT in is set for the exit using SDK's
  * buildExitExactBPTIn function.
  */
 export class ExactInExitHandler implements ExitPoolHandler {
-  private lastExitRes?: ReturnType<PoolWithMethods['buildExitExactBPTIn']>;
+  private lastExitRes?: ExitExactInResponse;
 
   constructor(
     public readonly pool: Ref<Pool>,
